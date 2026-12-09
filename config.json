@@ -1,0 +1,10 @@
+{
+  "site_title": "Mano investicijų portfelis",
+  "author": "Vardas Pavardė",
+  "subtitle": "Viešas asmeninių investicijų dienoraštis: pozicijos, grąža, rizikos rodikliai ir stebimų akcijų sąrašas.",
+  "base_currency": "EUR",
+  "benchmark": { "ticker": "IWDA.AS", "name": "MSCI World (IWDA)", "currency": "EUR" },
+  "risk_free_rate": 0.02,
+  "show_amounts": true,
+  "contact": ""
+}

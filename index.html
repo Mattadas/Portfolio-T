@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investicijų portfelis</title>
+<meta name="description" content="Viešas asmeninių investicijų portfelis: pozicijos, grąža, Sharpe ir kiti rodikliai, stebimų akcijų sąrašas.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="viz-root">
+  <header class="wrap">
+    <div class="head-row">
+      <div>
+        <h1 id="title">Investicijų portfelis</h1>
+        <p class="sub" id="subtitle"></p>
+      </div>
+      <button id="theme" class="theme-btn" type="button" aria-label="Perjungti šviesią / tamsią temą">◐</button>
+    </div>
+    <p class="meta" id="meta"></p>
+    <nav class="tabs" aria-label="Skiltys">
+      <a href="#apzvalga">Apžvalga</a><a href="#pozicijos">Pozicijos</a><a href="#menesiai">Mėnesiai</a>
+      <a href="#stebimos">Stebimos</a><a href="#sandoriai">Sandoriai</a><a href="#metodika">Metodika</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div id="demo-banner" class="banner" hidden>Rodomi <b>bandomieji (sugeneruoti) duomenys</b>. Įrašykite savo sandorius ir paleiskite atnaujinimą.</div>
+
+    <section id="apzvalga">
+      <div class="tiles" id="tiles"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Grąža lyginant su <span id="bench-name">indeksu</span></h2>
+          <div class="seg range" role="group" aria-label="Laikotarpis">
+            <button data-r="1M">1 mėn.</button><button data-r="3M">3 mėn.</button><button data-r="6M">6 mėn.</button>
+            <button data-r="YTD">YTD</button><button data-r="1Y">1 m.</button><button data-r="ALL" class="on">Viskas</button>
+          </div>
+        </div>
+        <div class="legend" id="perf-legend"></div>
+        <div class="chart" id="perf-chart"></div>
+        <p class="note">Laiku svertinė grąža (TWR) – įnašai ir išėmimai rezultato neiškreipia. Laikotarpio pradžia = 0 %.</p>
+      </div>
+
+      <div class="card" id="value-card">
+        <div class="card-head">
+          <h2>Portfelio vertė, <span class="base-cur">EUR</span></h2>
+          <div class="seg range" role="group" aria-label="Laikotarpis">
+            <button data-r="1M">1 mėn.</button><button data-r="3M">3 mėn.</button><button data-r="6M">6 mėn.</button>
+            <button data-r="YTD">YTD</button><button data-r="1Y">1 m.</button><button data-r="ALL" class="on">Viskas</button>
+          </div>
+        </div>
+        <div class="legend" id="value-legend"></div>
+        <div class="chart" id="value-chart"></div>
+        <p class="note">Vertė – akcijos + grynieji pinigai. Punktyrinė linija – kiek iš viso įnešta (įnašai − išėmimai); tarpas tarp linijų – pelnas arba nuostolis.</p>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>Nuosmukis nuo piko</h2>
+          <div class="chart short" id="dd-chart"></div>
+        </div>
+        <div class="card">
+          <h2>Laikotarpių grąža</h2>
+          <table class="tbl compact" id="periods"></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Rizikos ir grąžos rodikliai</h2>
+        <table class="tbl" id="metrics"></table>
+        <p class="note" id="metrics-note"></p>
+      </div>
+    </section>
+
+    <section id="pozicijos">
+      <div class="card">
+        <h2>Dabartinės pozicijos</h2>
+        <div class="scroll"><table class="tbl" id="positions"></table></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Paskirstymas</h2>
+            <div class="seg" id="alloc-mode" role="group" aria-label="Grupuoti pagal">
+              <button data-m="position" class="on">Pozicijos</button><button data-m="sector">Sektoriai</button><button data-m="currency">Valiutos</button>
+            </div>
+          </div>
+          <div class="donut-wrap"><div id="donut"></div><ul class="dlegend" id="dlegend"></ul></div>
+          <p class="note" id="alloc-note"></p>
+        </div>
+        <div class="card" id="closed-card">
+          <h2>Uždarytos pozicijos</h2>
+          <div class="scroll"><table class="tbl compact" id="closed"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="menesiai">
+      <div class="card">
+        <h2>Mėnesio grąža</h2>
+        <div class="scroll"><table class="tbl heat" id="monthly"></table></div>
+        <p class="note">Langelio spalva: mėlyna – teigiama, raudona – neigiama grąža; kuo sodresnė, tuo didesnis pokytis. Pelės žymeklis rodo palyginimą su indeksu.</p>
+      </div>
+    </section>
+
+    <section id="stebimos">
+      <div class="card">
+        <h2>Stebimų akcijų sąrašas (watchlist)</h2>
+        <div class="scroll"><table class="tbl" id="watchlist"></table></div>
+        <p class="note">„Pirkimo zona“ – kaina, žemiau kurios svarstyčiau pirkti. Tikslinė kaina – mano vertinimas, ne prognozė.</p>
+      </div>
+    </section>
+
+    <section id="sandoriai">
+      <div class="card">
+        <h2>Sandorių žurnalas</h2>
+        <div class="scroll"><table class="tbl compact" id="tx"></table></div>
+        <button class="more" id="tx-more" type="button" hidden>Rodyti visus</button>
+      </div>
+    </section>
+
+    <section id="metodika">
+      <div class="card prose">
+        <h2>Metodika</h2>
+        <ul>
+          <li><b>Grąža (TWR)</b> – laiku svertinė: kiekvienos dienos grąža skaičiuojama atmetus įnašus ir išėmimus, tada dienos grąžos sudauginamos.</li>
+          <li><b>XIRR</b> – pinigais svertinė metinė grąža; atsižvelgia į tai, kada ir kiek pinigų įnešta.</li>
+          <li><b>Sharpe</b> = (vidutinė dienos grąža − nerizikinga norma) / dienos grąžų standartinis nuokrypis × √252. Nerizikinga norma: <span id="rf"></span> per metus.</li>
+          <li><b>Sortino</b> – kaip Sharpe, bet baudžiama tik už neigiamus svyravimus.</li>
+          <li><b>Beta / alfa</b> – jautrumas lyginamajam indeksui ir metinė grąža virš to, ką paaiškina beta.</li>
+          <li>Visos sumos perskaičiuojamos į <span class="base-cur"></span> pagal dienos valiutos kursą. Kainos – Yahoo Finance dienos uždarymo kainos; jos gali vėluoti ar būti netikslios.</li>
+          <li>Kai trumpesnis nei metų laikotarpis, metinė grąža (CAGR) nerodoma, o Sharpe ir kiti rodikliai yra mažai patikimi.</li>
+        </ul>
+        <h2>Atsakomybės apribojimas</h2>
+        <p id="disclaimer">Tai asmeninis investicijų dienoraštis, ne investavimo rekomendacija ar patarimas. Autorius nėra licencijuotas investicijų konsultantas.
+          <b>Autorius pats turi čia nurodytų vertybinių popierių</b> ir gali bet kada juos pirkti ar parduoti be atskiro pranešimo. Tikslinės kainos yra subjektyvus asmeninis vertinimas.
+          Praeities grąža negarantuoja ateities rezultatų; investuodami galite prarasti dalį ar visus pinigus. Sprendimus priimkite savarankiškai.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot" id="foot"></footer>
+  <div class="tip" id="tip" role="status" hidden></div>
+</div>
+<script>
+/* Investicijų portfelio svetainė – piešia data/portfolio.json. Be išorinių bibliotekų. */
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const LT = "lt-LT";
+  const MONTHS = ["Sau", "Vas", "Kov", "Bal", "Geg", "Bir", "Lie", "Rgp", "Rgs", "Spa", "Lap", "Grd"];
+  let D = null;
+
+  // ---------- formatavimas
+  const isNum = (v) => typeof v === "number" && isFinite(v);
+  const pct = (v, d = 1, sign = true) =>
+    !isNum(v) ? "–" : (sign && v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v * 100).toLocaleString(LT, { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const n = (v, d = 2) => (!isNum(v) ? "–" : (v < 0 ? "−" : "") + Math.abs(v).toLocaleString(LT, { minimumFractionDigits: d, maximumFractionDigits: d }));
+  const money = (v, cur, d = 0) => (!isNum(v) ? "–" : n(v, d) + " " + (cur || D.config.base_currency));
+  const price = (v, cur) => (!isNum(v) ? "–" : n(v, v >= 1000 ? 0 : v < 10 ? 3 : 2) + " " + cur);
+  const kEur = (v) => (Math.abs(v) >= 1e6 ? n(v / 1e6, 1) + " mln." : Math.abs(v) >= 1e3 ? n(v / 1e3, Math.abs(v) >= 1e4 ? 0 : 1) + " tūkst." : n(v, 0));
+  const cls = (v) => (!isNum(v) ? "" : v > 0 ? "pos" : v < 0 ? "neg" : "");
+  const signed = (v, d) => `<span class="${cls(v)}">${pct(v, d)}</span>`;
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtDate = (s) => (s ? new Date(s + "T00:00:00").toLocaleDateString(LT, { year: "numeric", month: "short", day: "numeric" }) : "–");
+  const css = (name) => getComputedStyle($(".viz-root")).getPropertyValue(name).trim();
+
+  // ---------- tooltip
+  const tip = $("#tip");
+  function showTip(html, x, y) {
+    tip.innerHTML = html;
+    tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    let left = x + 14, top = y + 14;
+    if (left + r.width > innerWidth - 8) left = x - r.width - 14;
+    if (top + r.height > innerHeight - 8) top = y - r.height - 14;
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+  }
+  const hideTip = () => (tip.hidden = true);
+
+  // ---------- linijinė diagrama (SVG) su kryžminiu žymekliu
+  function niceTicks(min, max, count = 5) {
+    const span = max - min || Math.abs(max) || 1;
+    const step0 = span / count;
+    const mag = Math.pow(10, Math.floor(Math.log10(step0)));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= step0);
+    const out = [];
+    for (let v = Math.ceil(min / step) * step; v <= max + 1e-12; v += step) out.push(+v.toFixed(10));
+    return out;
+  }
+
+  function lineChart(el, { dates, series, area = false, yFmt = (v) => pct(v, 0, false), tipFmt = (v) => pct(v, 2), extraTip = null }) {
+    const W = el.clientWidth, H = el.clientHeight;
+    const m = { t: 8, r: 12, b: 24, l: 48 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const all = series.flatMap((s) => s.values.filter(isNum));
+    if (!all.length || dates.length < 2) { el.innerHTML = '<p class="note">Per mažai duomenų.</p>'; return; }
+    let lo = Math.min(0, ...all), hi = Math.max(0, ...all);
+    const pad = (hi - lo) * 0.06 || 0.01; lo -= area ? 0 : pad; hi += area ? pad / 3 : pad;
+    const ticks = niceTicks(lo, hi, 5);
+    lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+    const x = (i) => m.l + (i / (dates.length - 1)) * iw;
+    const y = (v) => m.t + (1 - (v - lo) / (hi - lo)) * ih;
+
+    // x ašies žymės: ~6 datos
+    const xt = [], step = Math.max(1, Math.round(dates.length / 6));
+    for (let i = 0; i < dates.length; i += step) xt.push(i);
+    const span = (new Date(dates[dates.length - 1]) - new Date(dates[0])) / 864e5;
+    const xl = (s) => { const d = new Date(s + "T00:00:00"); return span > 400 ? `${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}` : `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+
+    const path = (vals) => { let p = "", pen = false; vals.forEach((v, i) => { if (!isNum(v)) { pen = false; return; } p += (pen ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); pen = true; }); return p; };
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map((s) => s.name).join(", "))}">`;
+    svg += `<g class="axis">` + ticks.map((t) => `<line class="gridline" x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l - 8}" y="${y(t) + 4}" text-anchor="end">${yFmt(t)}</text>`).join("");
+    svg += xt.map((i) => `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${xl(dates[i])}</text>`).join("") + `</g>`;
+    svg += `<line class="zero" x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
+    series.forEach((s) => {
+      if (area) svg += `<path d="${path(s.values)}L${x(dates.length - 1)} ${y(0)}L${x(0)} ${y(0)}Z" fill="${s.color}" fill-opacity=".18"/>`;
+      svg += `<path d="${path(s.values)}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${s.dash ? ' stroke-dasharray="5 4"' : ""}/>`;
+    });
+    svg += `<line class="cross" id="cx" y1="${m.t}" y2="${m.t + ih}" visibility="hidden"/>`;
+    series.forEach((s, k) => (svg += `<circle id="dot${k}" r="4" fill="${s.color}" stroke="${css("--surface-1")}" stroke-width="2" visibility="hidden"/>`));
+    svg += `<rect x="${m.l}" y="0" width="${iw}" height="${H}" fill="transparent" id="hit"/></svg>`;
+    el.innerHTML = svg;
+
+    const s = el.querySelector("svg"), cx = s.querySelector("#cx");
+    const move = (ev) => {
+      const r = s.getBoundingClientRect();
+      const px = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) * (W / r.width);
+      const i = Math.max(0, Math.min(dates.length - 1, Math.round(((px - m.l) / iw) * (dates.length - 1))));
+      cx.setAttribute("x1", x(i)); cx.setAttribute("x2", x(i)); cx.setAttribute("visibility", "visible");
+      let html = `<div class="t">${fmtDate(dates[i])}</div>`;
+      series.forEach((sr, k) => {
+        const v = sr.values[i], dot = s.querySelector("#dot" + k);
+        if (isNum(v)) { dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(v)); dot.setAttribute("visibility", "visible"); }
+        html += `<div><i style="background:${sr.color}"></i>${esc(sr.name)}: <b>${isNum(v) ? tipFmt(v) : "–"}</b></div>`;
+      });
+      if (extraTip) html += extraTip(i);
+      showTip(html, ev.touches ? ev.touches[0].clientX : ev.clientX, ev.touches ? ev.touches[0].clientY : ev.clientY);
+    };
+    const leave = () => { cx.setAttribute("visibility", "hidden"); s.querySelectorAll("circle").forEach((c) => c.setAttribute("visibility", "hidden")); hideTip(); };
+    const hit = s.querySelector("#hit");
+    hit.addEventListener("mousemove", move); hit.addEventListener("touchmove", move, { passive: true });
+    hit.addEventListener("mouseleave", leave); hit.addEventListener("touchend", leave);
+  }
+
+  // ---------- skiltys
+  let range = "ALL";
+  function rangeStart(dates) {
+    const last = new Date(dates[dates.length - 1] + "T00:00:00");
+    const d = new Date(last);
+    switch (range) {
+      case "1M": d.setMonth(d.getMonth() - 1); break;
+      case "3M": d.setMonth(d.getMonth() - 3); break;
+      case "6M": d.setMonth(d.getMonth() - 6); break;
+      case "1Y": d.setFullYear(d.getFullYear() - 1); break;
+      case "YTD": d.setMonth(0, 0); break;
+      default: return 0;
+    }
+    const iso = d.toISOString().slice(0, 10);
+    const i = dates.findIndex((s) => s >= iso);
+    return Math.max(0, i - 1);
+  }
+
+  function drawPerf() {
+    const h = D.history, i0 = rangeStart(h.dates);
+    const rebase = (arr) => { if (!arr) return null; const b = 1 + arr[i0]; return arr.slice(i0).map((v) => (isNum(v) ? (1 + v) / b - 1 : null)); };
+    const series = [{ name: "Portfelis", color: css("--series-1"), values: rebase(h.portfolio) }];
+    if (h.benchmark) series.push({ name: D.config.benchmark, color: css("--series-2"), values: rebase(h.benchmark) });
+    $("#perf-legend").innerHTML = series.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.name)} <b>${pct(s.values[s.values.length - 1], 1)}</b></span>`).join("");
+    lineChart($("#perf-chart"), { dates: h.dates.slice(i0), series });
+  }
+
+  function drawValue() {
+    const h = D.history, card = $("#value-card");
+    if (!D.config.show_amounts || !h.value) { card.hidden = true; return; }
+    card.hidden = false;
+    const i0 = rangeStart(h.dates), cur = D.config.base_currency;
+    const val = h.value.slice(i0), inv = h.invested.slice(i0);
+    const series = [
+      { name: "Portfelio vertė", color: css("--series-1"), values: val },
+      { name: "Įnešta suma", color: css("--neutral"), values: inv, dash: true },
+    ];
+    const last = val.length - 1, pnl = val[last] - inv[last];
+    const chg = val[last] - val[0];
+    $("#value-legend").innerHTML =
+      `<span><i style="background:${series[0].color}"></i>Vertė <b>${money(val[last], cur)}</b></span>` +
+      `<span><i class="dash"></i>Įnešta <b>${money(inv[last], cur)}</b></span>` +
+      `<span>Pelnas <b class="${cls(pnl)}">${money(pnl, cur)}</b></span>` +
+      (i0 > 0 ? `<span>Vertės pokytis per laikotarpį <b class="${cls(chg)}">${chg > 0 ? "+" : ""}${money(chg, cur)}</b></span>` : "");
+    lineChart($("#value-chart"), {
+      dates: h.dates.slice(i0), series, yFmt: kEur, tipFmt: (v) => money(v, cur),
+      extraTip: (i) => { const p = val[i] - inv[i]; return `<div>Pelnas: <b class="${cls(p)}">${money(p, cur)}</b></div>`; },
+    });
+  }
+
+  function drawDD() {
+    lineChart($("#dd-chart"), { dates: D.history.dates, series: [{ name: "Nuosmukis", color: css("--dd"), values: D.history.drawdown }], area: true });
+  }
+
+  function tiles() {
+    const m = D.metrics, s = D.summary, b = D.benchmark_metrics || {};
+    const t = [];
+    if (D.config.show_amounts && isNum(s.value)) {
+      t.push(["Portfelio vertė", money(s.value), `Įnešta ${money(s.invested)} · pelnas <span class="${cls(s.profit)}">${money(s.profit)}</span>`]);
+    }
+    t.push(["Bendra grąža (TWR)", signed(m.total_return), `${esc(D.config.benchmark)}: ${pct(b.total_return)}`]);
+    t.push(["Metinė grąža (CAGR)", isNum(m.cagr) ? signed(m.cagr) : "–", isNum(m.cagr) ? `XIRR ${pct(m.xirr)}` : "rodoma po 1 metų"]);
+    t.push(["Sharpe rodiklis", n(m.sharpe), `indeksas ${n(b.sharpe)}`]);
+    t.push(["Kintamumas", pct(m.volatility, 1, false), "metinis"]);
+    t.push(["Didžiausias nuosmukis", `<span class="neg">${pct(m.max_drawdown)}</span>`, `indeksas ${pct(b.max_drawdown)}`]);
+    $("#tiles").innerHTML = t.map(([k, v, d]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+  }
+
+  function periods() {
+    const lab = { "1M": "1 mėn.", "3M": "3 mėn.", "6M": "6 mėn.", YTD: "Nuo metų pradžios", "1Y": "12 mėn.", ALL: "Nuo pradžios" };
+    let h = `<tr><th>Laikotarpis</th><th>Portfelis</th><th>${esc(D.config.benchmark)}</th><th>Skirtumas</th></tr>`;
+    for (const [k, v] of Object.entries(D.period_returns)) {
+      const diff = isNum(v.portfolio) && isNum(v.benchmark) ? v.portfolio - v.benchmark : null;
+      h += `<tr><td>${lab[k] || k}</td><td>${signed(v.portfolio)}</td><td>${signed(v.benchmark)}</td><td>${diff === null ? "–" : signed(diff)}</td></tr>`;
+    }
+    $("#periods").innerHTML = h;
+  }
+
+  function metrics() {
+    const m = D.metrics, b = D.benchmark_metrics || {};
+    const rows = [
+      ["Bendra grąža", (x) => pct(x.total_return)], ["Metinė grąža (CAGR)", (x) => pct(x.cagr)],
+      ["Pinigais svertinė grąža (XIRR)", (x) => pct(x.xirr)],
+      ["Metinis kintamumas", (x) => pct(x.volatility, 1, false)], ["Sharpe", (x) => n(x.sharpe)], ["Sortino", (x) => n(x.sortino)],
+      ["Didžiausias nuosmukis", (x) => pct(x.max_drawdown)], ["Calmar", (x) => n(x.calmar)],
+      ["Beta", (x) => n(x.beta)], ["Alfa (metinė)", (x) => pct(x.alpha)], ["Koreliacija su indeksu", (x) => n(x.correlation)],
+      ["Information ratio", (x) => n(x.information_ratio)],
+      ["Geriausia diena", (x) => pct(x.best_day, 2)], ["Blogiausia diena", (x) => pct(x.worst_day, 2)],
+      ["Teigiamų dienų dalis", (x) => pct(x.positive_days, 0, false)],
+    ];
+    let h = `<tr><th>Rodiklis</th><th>Portfelis</th><th>${esc(D.config.benchmark)}</th></tr>`;
+    rows.forEach(([k, f]) => { const bv = f(b); h += `<tr><td>${k}</td><td>${f(m)}</td><td class="muted">${bv}</td></tr>`; });
+    $("#metrics").innerHTML = h;
+    $("#metrics-note").textContent = `Skaičiuota iš ${m.days || 0} prekybos dienų (${n(m.years, 1)} m.). Nerizikinga norma ${pct(D.config.risk_free_rate, 1, false)}.` +
+      ((m.days || 0) < 252 ? " Mažiau nei metų istorija – rodikliai preliminarūs." : "");
+  }
+
+  function positions() {
+    const amt = D.config.show_amounts, base = D.config.base_currency;
+    let h = `<tr><th>Pozicija</th><th>Svoris</th><th>Kaina</th><th>Diena</th><th>Vid. savikaina</th><th>Nerealizuota</th>` +
+      (amt ? `<th>Vertė</th>` : "") + `<th>Tikslinė kaina</th><th>Iki tikslo</th><th class="l">Tezė</th></tr>`;
+    D.positions.forEach((p) => {
+      h += `<tr><td><span class="tk">${esc(p.ticker)}</span><span class="nm">${esc(p.name)}</span></td>
+        <td>${pct(p.weight, 1, false)}</td><td>${price(p.price, p.currency)}</td><td>${signed(p.day_change, 2)}</td>
+        <td>${price(p.avg_cost, p.currency)}</td><td>${signed(p.unrealized_pct)}${amt ? `<span class="nm">${money(p.unrealized, base)}</span>` : ""}</td>
+        ${amt ? `<td>${money(p.market_value, base)}</td>` : ""}
+        <td>${price(p.target_price, p.currency)}</td><td>${isNum(p.upside) ? (p.upside <= 0 ? '<span class="badge hit">pasiekta</span>' : signed(p.upside)) : "–"}</td>
+        <td class="th">${esc(p.thesis)}</td></tr>`;
+    });
+    $("#positions").innerHTML = h;
+
+    donut();
+
+    if (!D.closed_positions.length) { $("#closed-card").innerHTML = '<h2>Uždarytos pozicijos</h2><p class="note">Kol kas nėra.</p>'; return; }
+    let c = `<tr><th>Pozicija</th>${amt ? "<th>Realizuotas pelnas</th><th>Dividendai</th>" : ""}</tr>`;
+    D.closed_positions.forEach((p) => (c += `<tr><td><span class="tk">${esc(p.ticker)}</span><span class="nm">${esc(p.name)}</span></td>${amt ? `<td class="${cls(p.realized)}">${money(p.realized, base)}</td><td>${money(p.dividends, base)}</td>` : ""}</tr>`));
+    $("#closed").innerHTML = c;
+  }
+
+  // ---------- skritulinė (donut) diagrama
+  let allocMode = "position";
+  const MAX_SLICES = 8;
+  function donut() {
+    const src = (D.allocation && D.allocation[allocMode]) || [];
+    const cashLabels = new Set(["Grynieji"]);
+    let items = src.filter((x) => x.weight > 0).map((x) => ({ ...x }));
+    // daugiau nei 8 → mažiausios sujungiamos į „Kita“ (spalvos nekartojamos)
+    if (items.length > MAX_SLICES) {
+      const keep = items.slice(0, MAX_SLICES - 1), rest = items.slice(MAX_SLICES - 1);
+      items = [...keep, { label: `Kita (${rest.length})`, weight: rest.reduce((a, b) => a + b.weight, 0), other: true, members: rest.map((r) => r.label) }];
+    }
+    let slot = 0;
+    items.forEach((it) => (it.color = it.other || cashLabels.has(it.label) ? css("--neutral") : css(`--series-${++slot}`)));
+    const names = D.positions.reduce((m, p) => ((m[p.ticker] = p.name), m), {});
+
+    const S = 220, R = 104, r0 = 64, cx = S / 2, cy = S / 2;
+    const total = items.reduce((a, b) => a + b.weight, 0) || 1;
+    const pt = (a, rad) => [cx + rad * Math.sin(a), cy - rad * Math.cos(a)];
+    let a0 = 0, paths = "";
+    items.forEach((it, k) => {
+      const a1 = a0 + (it.weight / total) * Math.PI * 2;
+      const big = a1 - a0 > Math.PI ? 1 : 0;
+      let d;
+      if (items.length === 1) {
+        d = `M${cx} ${cy - R}A${R} ${R} 0 1 1 ${cx - 0.01} ${cy - R}ZM${cx} ${cy - r0}A${r0} ${r0} 0 1 0 ${cx + 0.01} ${cy - r0}Z`;
+      } else {
+        const [x1, y1] = pt(a0, R), [x2, y2] = pt(a1, R), [x3, y3] = pt(a1, r0), [x4, y4] = pt(a0, r0);
+        d = `M${x1} ${y1}A${R} ${R} 0 ${big} 1 ${x2} ${y2}L${x3} ${y3}A${r0} ${r0} 0 ${big} 0 ${x4} ${y4}Z`;
+      }
+      paths += `<path d="${d}" fill="${it.color}" stroke="${css("--surface-1")}" stroke-width="2" stroke-linejoin="round" data-k="${k}" fill-rule="evenodd"/>`;
+      a0 = a1;
+    });
+    const title = { position: "pozicijos", sector: "sektoriai", currency: "valiutos" }[allocMode];
+    const center = (big, small) => `<text class="c1" x="${cx}" y="${cy + 2}" text-anchor="middle">${esc(big)}</text><text class="c2" x="${cx}" y="${cy + 20}" text-anchor="middle">${esc(small)}</text>`;
+    const defCenter = center(String(src.length), title);
+    $("#donut").innerHTML = `<svg class="donut" viewBox="0 0 ${S} ${S}" role="img" aria-label="Paskirstymas: ${title}">${paths}<g id="dc">${defCenter}</g></svg>`;
+    $("#dlegend").innerHTML = items.map((it, k) => {
+      const sub = allocMode === "position" && names[it.label] ? `<span class="nm">${esc(names[it.label])}</span>` : "";
+      return `<li data-k="${k}"><i style="background:${it.color}"></i><span>${esc(it.label)}${sub}</span><span class="w">${pct(it.weight, 1, false)}</span></li>`;
+    }).join("");
+
+    const svg = $("#donut svg"), dc = svg.querySelector("#dc");
+    const amt = D.config.show_amounts && isNum(D.summary.value);
+    const focus = (k, ev) => {
+      svg.classList.toggle("hl", k !== null);
+      svg.querySelectorAll("path").forEach((p) => p.classList.toggle("on", +p.dataset.k === k));
+      document.querySelectorAll("#dlegend li").forEach((li) => li.classList.toggle("on", +li.dataset.k === k));
+      if (k === null) { dc.innerHTML = defCenter; hideTip(); return; }
+      const it = items[k];
+      dc.innerHTML = center(pct(it.weight, 1, false), it.label.length > 16 ? it.label.slice(0, 15) + "…" : it.label);
+      if (ev) showTip(`<div class="t">${esc(it.label)}</div><div><i style="background:${it.color}"></i>Dalis: <b>${pct(it.weight, 1, false)}</b></div>` +
+        (amt ? `<div>Vertė: <b>${money(it.weight * D.summary.value)}</b></div>` : "") +
+        (it.members ? `<div class="t">${esc(it.members.join(", "))}</div>` : ""), ev.clientX, ev.clientY);
+    };
+    svg.querySelectorAll("path").forEach((p) => { p.onmousemove = (e) => focus(+p.dataset.k, e); p.onmouseleave = () => focus(null); });
+    document.querySelectorAll("#dlegend li").forEach((li) => { li.onmouseenter = () => focus(+li.dataset.k); li.onmouseleave = () => focus(null); });
+    $("#alloc-note").textContent = allocMode === "currency"
+      ? "Pagal valiutą, kuria kotiruojama akcija ar fondas. Pvz., eurais kotiruojamo pasaulio ETF faktinė valiutinė rizika didžiąja dalimi yra USD."
+      : allocMode === "sector" ? "Sektoriai iš data/positions.csv (stulpelis sector); jei nenurodyta – paimama iš Yahoo Finance." : "";
+  }
+
+  function heatColor(v, maxAbs) {
+    if (!isNum(v)) return "transparent";
+    const t = Math.min(1, Math.abs(v) / maxAbs);
+    const pole = v >= 0 ? [35, 112, 205] : [220, 60, 61];
+    const mid = css("--div-mid").match(/\w\w/g).map((h) => parseInt(h, 16));
+    const mix = mid.map((c, i) => Math.round(c + (pole[i] - c) * (0.15 + 0.85 * t)));
+    return `rgb(${mix.join(",")})`;
+  }
+
+  function monthly() {
+    const rows = {};
+    D.monthly.forEach((r) => ((rows[r.year] ||= {})[r.month] = r));
+    const maxAbs = Math.max(0.03, ...D.monthly.map((r) => Math.abs(r.r)));
+    let h = `<tr><th></th>${MONTHS.map((m) => `<th>${m}</th>`).join("")}<th>Metai</th></tr>`;
+    Object.keys(rows).sort().reverse().forEach((y) => {
+      let yr = 1, byr = 1;
+      h += `<tr><td class="y">${y}</td>`;
+      for (let mo = 1; mo <= 12; mo++) {
+        const c = rows[y][mo];
+        if (!c) { h += `<td></td>`; continue; }
+        yr *= 1 + c.r; if (isNum(c.b)) byr *= 1 + c.b;
+        const bg = heatColor(c.r, maxAbs), dark = Math.abs(c.r) / maxAbs > 0.55;
+        h += `<td style="background:${bg};color:${dark ? "#fff" : "inherit"}" data-tip="${MONTHS[mo - 1]} ${y}|${c.r}|${c.b ?? ""}">${pct(c.r, 1).replace(" %", "")}</td>`;
+      }
+      h += `<td class="tot ${cls(yr - 1)}" data-tip="${y} m.|${yr - 1}|${byr - 1}">${pct(yr - 1, 1)}</td></tr>`;
+    });
+    const tbl = $("#monthly");
+    tbl.innerHTML = h;
+    tbl.onmousemove = (e) => {
+      const td = e.target.closest("td[data-tip]");
+      if (!td) return hideTip();
+      const [lbl, r, b] = td.dataset.tip.split("|");
+      showTip(`<div class="t">${lbl}</div><div><i style="background:${css("--series-1")}"></i>Portfelis: <b>${pct(+r, 2)}</b></div>` +
+        (b !== "" ? `<div><i style="background:${css("--series-2")}"></i>${esc(D.config.benchmark)}: <b>${pct(+b, 2)}</b></div>` : ""), e.clientX, e.clientY);
+    };
+    tbl.onmouseleave = hideTip;
+  }
+
+  function spark(vals) {
+    if (!vals || vals.length < 2) return "";
+    const lo = Math.min(...vals), hi = Math.max(...vals), w = 90, h = 24;
+    const p = vals.map((v, i) => `${i ? "L" : "M"}${((i / (vals.length - 1)) * w).toFixed(1)} ${(h - 2 - ((v - lo) / (hi - lo || 1)) * (h - 4)).toFixed(1)}`).join("");
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${p}"/></svg>`;
+  }
+
+  function watchlist() {
+    if (!D.watchlist.length) { $("#watchlist").innerHTML = '<tr><td class="muted">Sąrašas tuščias.</td></tr>'; return; }
+    let h = `<tr><th>Akcija</th><th>Kaina</th><th>Diena</th><th>Nuo įtraukimo</th><th>52 sav.</th><th>Pirkimo zona</th><th>Tikslinė kaina</th><th>Potencialas</th><th class="l">Kodėl stebiu</th></tr>`;
+    D.watchlist.forEach((w) => {
+      const zone = isNum(w.buy_below) ? (w.in_buy_zone ? `<span class="badge go">✓ zonoje</span> ` : "") + `≤ ${price(w.buy_below, w.currency)}${!w.in_buy_zone && isNum(w.to_buy_zone) ? `<span class="nm">${pct(w.to_buy_zone)}</span>` : ""}` : "–";
+      h += `<tr><td><span class="tk">${esc(w.ticker)}</span><span class="nm">${esc(w.name)}${w.added ? " · nuo " + esc(w.added) : ""}</span></td>
+        <td>${price(w.price, w.currency)}</td><td>${signed(w.day_change, 2)}</td><td>${signed(w.since_added)}</td>
+        <td title="52 sav. min ${price(w.low_52w, w.currency)} / max ${price(w.high_52w, w.currency)}">${spark(w.spark)}</td>
+        <td>${zone}</td><td>${price(w.target_price, w.currency)}</td><td>${signed(w.upside)}</td><td class="th">${esc(w.thesis)}</td></tr>`;
+    });
+    $("#watchlist").innerHTML = h;
+  }
+
+  function transactions(all = false) {
+    const amt = D.config.show_amounts;
+    const TYPES = { BUY: "Pirkimas", SELL: "Pardavimas", DIVIDEND: "Dividendai", DEPOSIT: "Įnašas", WITHDRAW: "Išėmimas", FEE: "Mokestis", INTEREST: "Palūkanos" };
+    const list = all ? D.transactions : D.transactions.slice(0, 15);
+    let h = `<tr><th>Data</th><th class="l">Tipas</th><th class="l">Tickeris</th>${amt ? "<th>Kiekis</th>" : ""}<th>Kaina</th>${amt ? "<th>Suma</th>" : ""}<th class="l">Pastaba</th></tr>`;
+    list.forEach((t) => {
+      h += `<tr><td>${esc(t.date)}</td><td class="l">${TYPES[t.type] || t.type}</td><td class="l tk">${esc(t.ticker)}</td>
+        ${amt ? `<td>${isNum(t.quantity) ? n(t.quantity, t.quantity % 1 ? 4 : 0) : ""}</td>` : ""}<td>${isNum(t.price) ? price(t.price, t.currency) : ""}</td>
+        ${amt ? `<td>${money(t.amount, t.currency, 2)}</td>` : ""}<td class="th">${esc(t.note)}</td></tr>`;
+    });
+    $("#tx").innerHTML = h;
+    const more = $("#tx-more");
+    more.hidden = all || D.transactions.length <= 15;
+    more.onclick = () => transactions(true);
+  }
+
+  function header() {
+    const c = D.config;
+    document.title = c.site_title;
+    $("#title").textContent = c.site_title;
+    $("#subtitle").textContent = c.subtitle || "";
+    $("#bench-name").textContent = c.benchmark;
+    $("#rf").textContent = pct(c.risk_free_rate, 1, false);
+    document.querySelectorAll(".base-cur").forEach((e) => (e.textContent = c.base_currency));
+    const upd = new Date(D.generated_at).toLocaleString(LT, { dateStyle: "medium", timeStyle: "short" });
+    $("#meta").innerHTML = `Autorius: <b>${esc(c.author)}</b> · Portfelis nuo ${fmtDate(D.summary.start_date)} · ${D.summary.positions_count} pozicijos · Kainos ${fmtDate(D.as_of)} · Atnaujinta ${upd}`;
+    $("#demo-banner").hidden = !D.demo;
+    $("#foot").innerHTML = `© ${new Date().getFullYear()} ${esc(c.author)}${c.contact ? " · " + esc(c.contact) : ""} · Ne investavimo rekomendacija. Duomenys: Yahoo Finance.`;
+  }
+
+  function renderAll() {
+    header(); tiles(); drawPerf(); drawValue(); drawDD(); periods(); metrics(); positions(); monthly(); watchlist(); transactions();
+  }
+
+  // ---------- tema
+  const saved = localStorage.getItem("theme");
+  if (saved) document.documentElement.dataset.theme = saved;
+  $("#theme").onclick = () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "light" : "dark";
+    localStorage.setItem("theme", document.documentElement.dataset.theme);
+    if (D) renderAll();
+  };
+
+  document.querySelectorAll(".seg.range").forEach((seg) => (seg.onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    range = b.dataset.r;
+    document.querySelectorAll(".seg.range button").forEach((x) => x.classList.toggle("on", x.dataset.r === range));
+    drawPerf(); drawValue();
+  }));
+  $("#alloc-mode").onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    allocMode = b.dataset.m;
+    $("#alloc-mode").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+    donut();
+  };
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => D && (drawPerf(), drawValue(), drawDD()), 150); });
+
+  fetch("data/portfolio.json", { cache: "no-cache" })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => { D = d; renderAll(); })
+    .catch((e) => { $("main").innerHTML = `<div class="card">Nepavyko įkelti duomenų (data/portfolio.json): ${esc(e.message)}. Paleiskite <code>python scripts/update.py</code>.</div>`; });
+})();
+
+</script>
+</body>
+</html>
